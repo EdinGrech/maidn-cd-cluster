@@ -1,0 +1,59 @@
+grafana:
+  enabled: false
+  sidecar:
+    datasources:
+      enabled: true
+      default: false
+loki:
+  persistence:
+    enabled: true
+    storageClassName: "local-path"
+    size: 5Gi
+  config:
+    schema_config:
+      configs:
+        - from: 2020-10-24
+          store: boltdb-shipper
+          object_store: filesystem
+          schema: v11
+          index:
+            prefix: index_
+            period: 24h
+    storage_config:
+      boltdb_shipper:
+        active_index_directory: /data/loki/boltdb-shipper-active
+        cache_location: /data/loki/boltdb-shipper-cache
+        cache_ttl: 24h
+        shared_store: filesystem
+      filesystem:
+        directory: /data/loki/chunks
+    chunk_store_config:
+      max_look_back_period: 168h
+    table_manager:
+      retention_deletes_enabled: true
+      retention_period: 168h
+resources:
+  limits:
+    memory: 150mi
+    cpu: 80m
+  securityContext:
+    runAsUser: 1000
+    runAsGroup: 3000
+    fsGroup: 2000
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+    seccompProfile:
+      type: RuntimeDefault
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    capabilities: {}
+    runAsUser: 1000
+    runAsGroup: 3000
+    ulimits:
+      - name: nofile
+        soft: 65535
+        hard: 65535
+promtail:
+  enabled: true
