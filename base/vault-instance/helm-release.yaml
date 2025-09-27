@@ -1,0 +1,28 @@
+apiVersion: helm.toolkit.fluxcd.io/v2beta1
+kind: HelmRelease
+metadata:
+  name: vault-instance
+  namespace: vault
+  annotations: 
+    kustomize.toolkit.fluxcd.io/substitute: disabled
+    kustomize.toolkit.fluxcd.io/depends-on: "vault-operator/vault-operator"
+spec:
+  interval: 10m
+  chart:
+    spec:
+      sourceRef:
+        kind: GitRepository
+        name: flux-system
+        namespace: flux-system
+      chart: ./charts/vault-instance
+
+  upgrade:
+    remediation:
+      remediateLastFailure: true
+    crds: CreateReplace
+  
+  valuesFrom:
+    - kind: ConfigMap
+      name: vault-instance-cr-values
+      valuesKey: values.yaml
+

@@ -1,0 +1,51 @@
+vault:
+  name: vault
+  spec:
+    externalConfig:
+      policies:
+        - name: "allow-all"
+          rules: 'path "/*" { capabilities = ["create", "read", "update", "delete", "list", "sudo"]}'
+      secrets:
+        - path: "secret"
+          type: "kv"
+          options:
+            version: "2"
+    tls:
+      tlsSecret: vault-server-tls-secret
+    unsealConfig:
+      kubernetes:
+        inCluster: true
+    serviceSpec:
+      ports:
+        - name: vault
+          port: 8200
+          protocol: TCP
+          targetPort: 8200
+resources:
+  vault:
+    requests:
+      cpu: "100m"
+      memory: "256Mi"
+    limits:
+      cpu: "1"
+      memory: "512Mi"
+
+  bankVaults:
+    requests:
+      cpu: "50m"
+      memory: "64Mi"
+    limits:
+      cpu: "200m"
+      memory: "128Mi"
+
+  exporter:
+    resources:
+      requests:
+        cpu: "50m"
+        memory: "64Mi"
+      limits:
+        cpu: "200m"
+        memory: "128Mi"
+pvc:
+  storageClassName: 
+  size: 1Gi
